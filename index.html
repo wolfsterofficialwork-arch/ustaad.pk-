@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ustaad.pk - Malakwal</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#f2f2f2}
+.header{background:#0b7a43;color:#fff;padding:15px;text-align:center}
+.header h1{font-size:26px}
+.header p{font-size:13px;opacity:.9}
+.search{padding:12px}
+.search input{width:100%;padding:12px;border-radius:10px;border:1px solid #ddd;font-size:15px}
+.cats{display:flex;gap:8px;padding:0 12px;overflow-x:auto}
+.cats button{white-space:nowrap;padding:9px 16px;border-radius:20px;border:1px solid #0b7a43;background:#fff;color:#0b7a43;font-weight:bold;cursor:pointer}
+.cats button.active{background:#0b7a43;color:#fff}
+.notice{margin:12px;background:#fff8d6;border-left:5px solid #f5b301;padding:12px;border-radius:8px;font-size:14px}
+.card{background:#fff;margin:12px;border-radius:12px;padding:12px;display:flex;gap:12px;box-shadow:0 2px 6px #0001}
+.card img{width:70px;height:70px;border-radius:50%;object-fit:cover}
+.card h3{font-size:17px}
+.badge{background:#ffe600;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:bold}
+.stars{color:#f5b301;font-size:14px}
+.btns{display:flex;gap:8px;margin-top:8px}
+.call{background:#0b7a43;color:#fff;border:0;padding:9px 14px;border-radius:8px;font-weight:bold}
+.rate{background:#fff;border:1px solid #0b7a43;color:#0b7a43;padding:9px 14px;border-radius:8px;font-weight:bold}
+.footer{text-align:center;padding:12px;font-size:12px;color:#888}
+.footer a{color:#0b7a43;font-weight:bold;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="header"><h1>🛠️ Ustaad.pk</h1><p>Malakwal Ka Apna Kaam Wala App | No.1 Ustaad Upar Hoga</p></div>
+<div class="search"><input id="search" placeholder="Plumber, Electrician, Mistri Dhoondo..." onkeyup="show()"></div>
+<div class="cats" id="cats"></div>
+<div class="notice" id="notice">📢 NOTICE: Loading...</div>
+<div id="list"></div>
+<div class="footer"><a href="worker.html">Worker Ho? Yahan Click Karo</a> | <a href="admin.html">Admin</a><br>Made With ❤️ In Malakwal</div>
+<script>
+let workers = JSON.parse(localStorage.getItem('ustaad_workers')||'[]');
+if(workers.length==0){
+workers=[
+{name:"Ahmed - Plumber",cat:"Plumber",rating:4.9,jobs:15,phone:"03001234567",img:"https://i.pravatar.cc/150?img=12",approved:true,blocked:false},
+{name:"Ali - Electrician",cat:"Electrician",rating:4.5,jobs:10,phone:"03007654321",img:"https://i.pravatar.cc/150?img=33",approved:true,blocked:false},
+{name:"Bilal - Mistri",cat:"Mistri",rating:3.8,jobs:5,phone:"03009876543",img:"https://i.pravatar.cc/150?img=59",approved:true,blocked:false},
+{name:"Usman - AC Wala",cat:"AC Wala",rating:4.7,jobs:12,phone:"03001112233",img:"https://i.pravatar.cc/150?img=68",approved:true,blocked:false}
+];
+localStorage.setItem('ustaad_workers',JSON.stringify(workers));
+}
+let cats=["Sab","Plumber","Electrician","Mistri","AC Wala"];
+let active="Sab";
+function renderCats(){
+document.getElementById('cats').innerHTML=cats.map(c=>`<button class="${c==active?'active':''}" onclick="setCat('${c}')">${c}</button>`).join('');
+}
+function setCat(c){active=c;renderCats();show();}
+function show(){
+let q=document.getElementById('search').value.toLowerCase();
+let notice=localStorage.getItem('ustaad_notice')||"Is Hafte Ka Target: Har Worker 5 Kaam Poora Kare. Jo Acha Kaam Karega Wo Number 1 Par Rahega.";
+document.getElementById('notice').innerHTML="📢 <b>NOTICE:</b> "+notice;
+let list=workers.filter(w=>w.approved && !w.blocked && (active=="Sab"||w.cat==active) && w.name.toLowerCase().includes(q));
+list.sort((a,b)=>b.rating-a.rating);
+document.getElementById('list').innerHTML=list.map((w,i)=>`
+<div class="card">
+<img src="${w.img}">
+<div style="flex:1">
+<h3>${i==0?'🥇 ':i==1?'🥈 ':i==2?'🥉 ':''}${w.name} <span class="badge">No.${i+1}</span></h3>
+<div class="stars">⭐ ${w.rating} | ${w.jobs} Kaam Kiye | ${w.cat}</div>
+<div style="font-size:13px;color:#666">Customer Khush Hai - Time Par Aata Hai</div>
+<div class="btns"><a href="tel:${w.phone}"><button class="call">📞 Call Karo</button></a><button class="rate" onclick="rate('${w.name}')">⭐ Rating Do</button></div>
+</div></div>`).join('')||"<p style='text-align:center;padding:20px'>Koi Worker Nahi Mila</p>";
+}
+function rate(name){
+let s=prompt(name+" ko kitne star dena hai? 1 se 5 tak likho");
+if(!s) return;
+let r=parseFloat(s); if(r<1||r>5){alert("1 se 5 tak do");return;}
+let pending=JSON.parse(localStorage.getItem('ustaad_pending')||'[]');
+pending.push({worker:name,stars:r,msg:prompt("1 line likho - Acha tha / Bura tha?")||"",time:new Date().toLocaleString()});
+localStorage.setItem('ustaad_pending',JSON.stringify(pending));
+alert("Shukriya! Tumhari Rating Admin Ke Paas Gayi Hai. Admin Approve Karega Tab Lagegi.");
+}
+renderCats();show();
+</script>
+</body>
+</html><!DOCTYPE html>
+<html lang="ur">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Worker - Ustaad.pk</title>
+<style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#f2f2f2}.h{background:#0b7a43;color:#fff;padding:15px;text-align:center}.box{background:#fff;margin:12px;padding:14px;border-radius:12px}.notice{background:#fff8d6;border-left:5px solid #f5b301}.bar{height:12px;background:#eee;border-radius:10px;overflow:hidden;margin:8px 0}.bar div{height:100%;background:#0b7a43}input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:8px}button{width:100%;padding:12px;background:#0b7a43;color:#fff;border:0;border-radius:8px;font-weight:bold;margin-top:8px}a{color:#0b7a43}</style>
+</head>
+<body>
+<div class="h"><h2>👷 Worker Panel - Ustaad.pk</h2><p>Notice Dekho, Target Poora Karo, No.1 Bano</p></div>
+<div class="box notice" id="notice"></div>
+<div class="box"><h3>🎯 Mera Target</h3><p id="targetText"></p><div class="bar"><div id="bar" style="width:60%"></div></div><p id="targetPer"></p><h3 style="margin-top:10px">⭐ Meri Rating: <span id="myRating">4.5</span></h3><p id="myRank"></p></div>
+<div class="box"><h3>📝 Apni Profile Banao</h3><input id="wname" placeholder="Apna Naam - Jese Ahmed - Plumber"><select id="wcat"><option>Plumber</option><option>Electrician</option><option>Mistri</option><option>AC Wala</option></select><input id="wphone" placeholder="Mobile Number - 0300xxxxxxx"><input id="wimg" placeholder="Apni Photo Ka Link (Optional)"><button onclick="join()">Profile Bhejo - Admin Approve Karega</button><p style="font-size:12px;color:#888;margin-top:8px">Profile Bhejne Ke Baad Admin Approve Karega Tab Tum Customer Ko Dikhoge.</p></div>
+<div style="text-align:center;padding:10px"><a href="index.html">← Customer Page Par Wapas Jao</a></div>
+<script>
+let notice=localStorage.getItem('ustaad_notice')||"Is Hafte Ka Target: 5 Kaam Poora Karo, Number 1 Bano!";
+document.getElementById('notice').innerHTML="📢 <b>NOTICE - Admin Ki Taraf Se:</b><br>"+notice;
+let workers=JSON.parse(localStorage.getItem('ustaad_workers')||'[]');
+let target=parseInt(localStorage.getItem('ustaad_target')||'5');
+let done=3;
+document.getElementById('targetText').innerText=`Is Hafte Ka Target: ${target} Kaam | Ho Gaye: ${done} Kaam | Reh Gaye: ${target-done}`;
+let per=Math.min(100,Math.round(done/target*100));
+document.getElementById('bar').style.width=per+'%';
+document.getElementById('targetPer').innerText=per+"% Target Poora Ho Gaya";
+if(workers.length){let sorted=[...workers].sort((a,b)=>b.rating-a.rating); document.getElementById('myRank').innerText="Top Worker Abhi: "+sorted[0].name+" - "+sorted[0].rating+" Star";}
+function join(){
+let name=document.getElementById('wname').value, cat=document.getElementById('wcat').value, phone=document.getElementById('wphone').value;
+if(!name||!phone){alert("Naam Aur Number Likho");return;}
+let img=document.getElementById('wimg').value||"https://i.pravatar.cc/150?img=15";
+workers.push({name:name,cat:cat,rating:4.0,jobs:0,phone:phone,img:img,approved:false,blocked:false});
+localStorage.setItem('ustaad_workers',JSON.stringify(workers));
+alert("Profile Admin Ko Chali Gayi Hai. Admin Approve Karega To Tum Dikhoge.");
+}
+</script>
+</body>
+</html><!DOCTYPE html>
+<html lang="ur">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Admin - Ustaad.pk</title>
+<style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#f2f2f2}.h{background:#111;color:#fff;padding:15px;text-align:center}.box{background:#fff;margin:12px;padding:14px;border-radius:12px}input,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:8px}button{padding:9px 12px;border:0;border-radius:8px;font-weight:bold;margin:3px;cursor:pointer}.g{background:#0b7a43;color:#fff}.y{background:#f5b301}.r{background:#e74c3c;color:#fff}.b{background:#111;color:#fff}.card{border:1px solid #eee;padding:10px;border-radius:10px;margin:8px 0;display:flex;gap:10px;align-items:center}.card img{width:55px;height:55px;border-radius:50%}</style>
+</head>
+<body>
+<div class="h"><h2>👑 Admin Panel - Ustaad.pk</h2><p>Sirf Tum - Final Control Tumhare Paas</p></div>
+<div class="box"><h3>📢 Notice Bhejo - Worker Ko Dikhhega</h3><textarea id="noticeInput" rows="2" placeholder="Is Hafte Ka Target Likho..."></textarea><input id="targetInput" type="number" placeholder="Target Kitne Kaam? Jese 5"><button class="g" onclick="saveNotice()">Notice Save Karo</button></div>
+<div class="box"><h3>⭐ Rating Approval - Customer Ne Rating Di Hai</h3><div id="pending"></div></div>
+<div class="box"><h3>👷 Sab Workers - Approve / Block / Rating Badlo</h3><div id="workers"></div></div>
+<div style="text-align:center;padding:10px"><a href="index.html">← Customer Page Dekho</a></div>
+<script>
+function load(){
+let workers=JSON.parse(localStorage.getItem('ustaad_workers')||'[]');
+let pending=JSON.parse(localStorage.getItem('ustaad_pending')||'[]');
+document.getElementById('pending').innerHTML=pending.length?pending.map((p,i)=>`<div class="card"><div style="flex:1"><b>${p.worker}</b><br>Customer Ne Diya: ${p.stars} Star - "${p.msg}"<br><small>${p.time}</small></div><div><button class="g" onclick="approveRating(${i},1)">✅ Laga Do</button><button class="y" onclick="approveRating(${i},2)">✏️ Badal Kar Lagao</button><button class="r" onclick="approveRating(${i},3)">❌ Delete</button></div></div>`).join(''):"<p>Koi Nayi Rating Nahi Aayi</p>";
+document.getElementById('workers').innerHTML=workers.map((w,i)=>`<div class="card"><img src="${w.img}"><div style="flex:1"><b>${w.name}</b> - ${w.cat}<br>⭐ ${w.rating} | ${w.jobs} Kaam | ${w.approved?'✅ Approved':'⏳ Pending'} ${w.blocked?'| 🚫 Blocked':''}</div><div><button class="g" onclick="act(${i},'approve')">Approve</button><button class="r" onclick="act(${i},'block')">Block</button><button class="b" onclick="act(${i},'unblock')">Unblock</button><button class="y" onclick="act(${i},'rating')">Rating Badlo</button></div></div>`).join('');
+}
+function saveNotice(){
+let n=document.getElementById('noticeInput').value; let t=document.getElementById('targetInput').value;
+if(n) localStorage.setItem('ustaad_notice',n); if(t) localStorage.setItem('ustaad_target',t);
+alert("Notice Save Ho Gaya! Worker Ko Dikhhega."); load();
+}
+function approveRating(i,mode){
+let pending=JSON.parse(localStorage.getItem('ustaad_pending')||'[]'); let workers=JSON.parse(localStorage.getItem('ustaad_workers')||'[]');
+let p=pending[i]; let w=workers.find(x=>x.name==p.worker);
+if(mode==1 && w){ w.rating=Math.round(((w.rating*2 + p.stars)/3)*10)/10; w.jobs++; }
+if(mode==2 && w){ let nr=prompt("Kitne Star Lagane Hain? 1-5",p.stars); if(nr){w.rating=Math.round(((w.rating*2 + parseFloat(nr))/3)*10)/10; w.jobs++;} }
+pending.splice(i,1); localStorage.setItem('ustaad_pending',JSON.stringify(pending)); localStorage.setItem('ustaad_workers',JSON.stringify(workers)); load();
+}
+function act(i,type){
+let workers=JSON.parse(localStorage.getItem('ustaad_workers')||'[]');
+if(type=='approve') workers[i].approved=true;
+if(type=='block') workers[i].blocked=true;
+if(type=='unblock') workers[i].blocked=false;
+if(type=='rating'){let r=prompt("Nayi Rating Likho 1-5",workers[i].rating); if(r) workers[i].rating=parseFloat(r);}
+localStorage.setItem('ustaad_workers',JSON.stringify(workers)); load();
+}
+let oldNotice=localStorage.getItem('ustaad_notice')||""; document.getElementById('noticeInput').value=oldNotice; load();
+</script>
+</body>
+</html>
