@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Worker - Ustaad.pk</title>
+<style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#f2f2f2}.h{background:#0b7a43;color:#fff;padding:15px;text-align:center}.box{background:#fff;margin:12px;padding:14px;border-radius:12px}.notice{background:#fff8d6;border-left:5px solid #f5b301}.bar{height:12px;background:#eee;border-radius:10px;overflow:hidden;margin:8px 0}.bar div{height:100%;background:#0b7a43}input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:8px}button{width:100%;padding:12px;background:#0b7a43;color:#fff;border:0;border-radius:8px;font-weight:bold;margin-top:8px}a{color:#0b7a43}</style>
+</head>
+<body>
+<div class="h"><h2>👷 Worker Panel - Ustaad.pk</h2><p>Notice Dekho, Target Poora Karo, No.1 Bano</p></div>
+<div class="box notice" id="notice"></div>
+<div class="box"><h3>🎯 Mera Target</h3><p id="targetText"></p><div class="bar"><div id="bar" style="width:60%"></div></div><p id="targetPer"></p><h3 style="margin-top:10px">⭐ Meri Rating: <span id="myRating">4.5</span></h3><p id="myRank"></p></div>
+<div class="box"><h3>📝 Apni Profile Banao</h3><input id="wname" placeholder="Apna Naam - Jese Ahmed - Plumber"><select id="wcat"><option>Plumber</option><option>Electrician</option><option>Mistri</option><option>AC Wala</option></select><input id="wphone" placeholder="Mobile Number - 0300xxxxxxx"><input id="wimg" placeholder="Apni Photo Ka Link (Optional)"><button onclick="join()">Profile Bhejo - Admin Approve Karega</button><p style="font-size:12px;color:#888;margin-top:8px">Profile Bhejne Ke Baad Admin Approve Karega Tab Tum Customer Ko Dikhoge.</p></div>
+<div style="text-align:center;padding:10px"><a href="index.html">← Customer Page Par Wapas Jao</a></div>
+<script>
+let notice=localStorage.getItem('ustaad_notice')||"Is Hafte Ka Target: 5 Kaam Poora Karo, Number 1 Bano!";
+document.getElementById('notice').innerHTML="📢 <b>NOTICE - Admin Ki Taraf Se:</b><br>"+notice;
+let workers=JSON.parse(localStorage.getItem('ustaad_workers')||'[]');
+let target=parseInt(localStorage.getItem('ustaad_target')||'5');
+let done=3;
+document.getElementById('targetText').innerText=`Is Hafte Ka Target: ${target} Kaam | Ho Gaye: ${done} Kaam | Reh Gaye: ${target-done}`;
+let per=Math.min(100,Math.round(done/target*100));
+document.getElementById('bar').style.width=per+'%';
+document.getElementById('targetPer').innerText=per+"% Target Poora Ho Gaya";
+if(workers.length){let sorted=[...workers].sort((a,b)=>b.rating-a.rating); document.getElementById('myRank').innerText="Top Worker Abhi: "+sorted[0].name+" - "+sorted[0].rating+" Star";}
+function join(){
+let name=document.getElementById('wname').value, cat=document.getElementById('wcat').value, phone=document.getElementById('wphone').value;
+if(!name||!phone){alert("Naam Aur Number Likho");return;}
+let img=document.getElementById('wimg').value||"https://i.pravatar.cc/150?img=15";
+workers.push({name:name,cat:cat,rating:4.0,jobs:0,phone:phone,img:img,approved:false,blocked:false});
+localStorage.setItem('ustaad_workers',JSON.stringify(workers));
+alert("Profile Admin Ko Chali Gayi Hai. Admin Approve Karega To Tum Dikhoge.");
+}
+</script>
+</body>
+</html>
