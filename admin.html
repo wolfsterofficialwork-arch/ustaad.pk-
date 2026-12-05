@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Admin - Ustaad.pk</title>
+<style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#f2f2f2}.h{background:#111;color:#fff;padding:15px;text-align:center}.box{background:#fff;margin:12px;padding:14px;border-radius:12px}input,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:8px}button{padding:9px 12px;border:0;border-radius:8px;font-weight:bold;margin:3px;cursor:pointer}.g{background:#0b7a43;color:#fff}.y{background:#f5b301}.r{background:#e74c3c;color:#fff}.b{background:#111;color:#fff}.card{border:1px solid #eee;padding:10px;border-radius:10px;margin:8px 0;display:flex;gap:10px;align-items:center}.card img{width:55px;height:55px;border-radius:50%}</style>
+</head>
+<body>
+<div class="h"><h2>👑 Admin Panel - Ustaad.pk</h2><p>Sirf Tum - Final Control Tumhare Paas</p></div>
+<div class="box"><h3>📢 Notice Bhejo - Worker Ko Dikhhega</h3><textarea id="noticeInput" rows="2" placeholder="Is Hafte Ka Target Likho..."></textarea><input id="targetInput" type="number" placeholder="Target Kitne Kaam? Jese 5"><button class="g" onclick="saveNotice()">Notice Save Karo</button></div>
+<div class="box"><h3>⭐ Rating Approval - Customer Ne Rating Di Hai</h3><div id="pending"></div></div>
+<div class="box"><h3>👷 Sab Workers - Approve / Block / Rating Badlo</h3><div id="workers"></div></div>
+<div style="text-align:center;padding:10px"><a href="index.html">← Customer Page Dekho</a></div>
+<script>
+function load(){
+let workers=JSON.parse(localStorage.getItem('ustaad_workers')||'[]');
+let pending=JSON.parse(localStorage.getItem('ustaad_pending')||'[]');
+document.getElementById('pending').innerHTML=pending.length?pending.map((p,i)=>`<div class="card"><div style="flex:1"><b>${p.worker}</b><br>Customer Ne Diya: ${p.stars} Star - "${p.msg}"<br><small>${p.time}</small></div><div><button class="g" onclick="approveRating(${i},1)">✅ Laga Do</button><button class="y" onclick="approveRating(${i},2)">✏️ Badal Kar Lagao</button><button class="r" onclick="approveRating(${i},3)">❌ Delete</button></div></div>`).join(''):"<p>Koi Nayi Rating Nahi Aayi</p>";
+document.getElementById('workers').innerHTML=workers.map((w,i)=>`<div class="card"><img src="${w.img}"><div style="flex:1"><b>${w.name}</b> - ${w.cat}<br>⭐ ${w.rating} | ${w.jobs} Kaam | ${w.approved?'✅ Approved':'⏳ Pending'} ${w.blocked?'| 🚫 Blocked':''}</div><div><button class="g" onclick="act(${i},'approve')">Approve</button><button class="r" onclick="act(${i},'block')">Block</button><button class="b" onclick="act(${i},'unblock')">Unblock</button><button class="y" onclick="act(${i},'rating')">Rating Badlo</button></div></div>`).join('');
+}
+function saveNotice(){
+let n=document.getElementById('noticeInput').value; let t=document.getElementById('targetInput').value;
+if(n) localStorage.setItem('ustaad_notice',n); if(t) localStorage.setItem('ustaad_target',t);
+alert("Notice Save Ho Gaya! Worker Ko Dikhhega."); load();
+}
+function approveRating(i,mode){
+let pending=JSON.parse(localStorage.getItem('ustaad_pending')||'[]'); let workers=JSON.parse(localStorage.getItem('ustaad_workers')||'[]');
+let p=pending[i]; let w=workers.find(x=>x.name==p.worker);
+if(mode==1 && w){ w.rating=Math.round(((w.rating*2 + p.stars)/3)*10)/10; w.jobs++; }
+if(mode==2 && w){ let nr=prompt("Kitne Star Lagane Hain? 1-5",p.stars); if(nr){w.rating=Math.round(((w.rating*2 + parseFloat(nr))/3)*10)/10; w.jobs++;} }
+pending.splice(i,1); localStorage.setItem('ustaad_pending',JSON.stringify(pending)); localStorage.setItem('ustaad_workers',JSON.stringify(workers)); load();
+}
+function act(i,type){
+let workers=JSON.parse(localStorage.getItem('ustaad_workers')||'[]');
+if(type=='approve') workers[i].approved=true;
+if(type=='block') workers[i].blocked=true;
+if(type=='unblock') workers[i].blocked=false;
+if(type=='rating'){let r=prompt("Nayi Rating Likho 1-5",workers[i].rating); if(r) workers[i].rating=parseFloat(r);}
+localStorage.setItem('ustaad_workers',JSON.stringify(workers)); load();
+}
+let oldNotice=localStorage.getItem('ustaad_notice')||""; document.getElementById('noticeInput').value=oldNotice; load();
+</script>
+</body>
+</html>
